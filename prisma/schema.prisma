@@ -1,0 +1,47 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        Int       @id @default(autoincrement())
+  email     String    @unique
+  name      String
+  password  String
+  role      Role      @default(USER)
+  avatar    String?
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sessions  Session[]
+}
+
+model Session {
+  id                   String   @id @default(uuid())
+  userId               Int
+  accessToken          String   @unique
+  refreshToken         String   @unique
+  accessTokenExpiresAt DateTime
+  refreshTokenExpiresAt DateTime
+  ipAddress            String?
+  userAgent            String?
+  isRevoked            Boolean  @default(false)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  @@index([userId])
+  @@index([accessToken])
+  @@index([refreshToken])
+  @@index([isRevoked])
+}
+
+enum Role {
+  USER
+  SUPER_ADMIN
+}

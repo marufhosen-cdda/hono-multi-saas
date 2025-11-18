@@ -24,11 +24,7 @@ export const signupSchema = z.object({
 		})
 		.min(6, { message: "Password must be at least 6 characters long" })
 		.max(100, { message: "Password must not exceed 100 characters" }),
-	avatar: z
-		.string()
-		.url({ message: "Invalid avatar URL" })
-		.optional()
-		.or(z.literal("")),
+	avatar: z.url({ message: "Invalid avatar URL" }).optional().or(z.literal("")),
 });
 
 /**

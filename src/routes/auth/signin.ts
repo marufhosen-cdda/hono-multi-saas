@@ -8,6 +8,7 @@ import {
 	REFRESH_TOKEN_EXPIRY,
 } from "../../utils/jwt";
 import { verifyPassword } from "../../utils/password";
+import { extractIpAddress } from "../../utils/security";
 import { type LoginInput, loginSchema } from "../../validations/auth";
 
 const signinRoute = new Hono<{ Bindings: Env }>();
@@ -73,10 +74,7 @@ signinRoute.post("/signin", async (c) => {
 		const accessTokenExpiresAt = calculateExpiryDate(ACCESS_TOKEN_EXPIRY);
 		const refreshTokenExpiresAt = calculateExpiryDate(REFRESH_TOKEN_EXPIRY);
 
-		const ipAddress =
-			c.req.header("x-forwarded-for") ||
-			c.req.header("cf-connecting-ip") ||
-			null;
+		const ipAddress = extractIpAddress(c.req.raw.headers);
 		const userAgent = c.req.header("user-agent") || null;
 
 		await prisma.session.create({
